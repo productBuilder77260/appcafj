@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CAFJ – Conditions de sortie</title>
+  <meta name="description" content="Conditions de navigation du Cercle d'aviron de La Ferté-sous-Jouarre : Marne, météo, vigilance.">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="topbar__logo" src="assets/logo_bdf.png" alt="" width="40" height="41">
+    <div class="topbar__title">
+      <strong>CAFJ</strong>
+      <span id="updated">Chargement…</span>
+    </div>
+    <button id="refresh" class="icon-btn" type="button" aria-label="Actualiser">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+    </button>
+  </header>
+
+  <nav class="tabbar" aria-label="Navigation">
+    <a href="#accueil" data-tab="accueil"><span class="ico">🏁</span><span>Accueil</span></a>
+    <a href="#marne" data-tab="marne"><span class="ico">🌊</span><span>Marne</span></a>
+    <a href="#alertes" data-tab="alertes"><span class="ico">🚨</span><span>Alertes</span></a>
+    <a href="#meteo" data-tab="meteo"><span class="ico">⛅</span><span>Météo</span></a>
+    <a href="#infos" data-tab="infos"><span class="ico">⚓</span><span>Club</span></a>
+  </nav>
+
+  <main>
+    <section class="page" id="page-accueil" aria-live="polite"></section>
+    <section class="page" id="page-marne" hidden></section>
+    <section class="page" id="page-alertes" hidden></section>
+    <section class="page" id="page-meteo" hidden></section>
+    <section class="page" id="page-infos" hidden>
+      <div class="hero hero--club">
+        <img src="assets/logo_hdf.png" alt="Région Hauts-de-France" width="120" height="124">
+        <h1>Cercle d'aviron<br>de La Ferté-sous-Jouarre</h1>
+      </div>
+      <div class="card">
+        <h2 class="card__title">Contact</h2>
+        <p class="contact">Président : <strong>Sébastien Fournier</strong></p>
+        <p class="contact">📍 6 rue de l'Ile Cartier<br>77260 La Ferté-sous-Jouarre</p>
+        <p class="contact">📬 <a href="mailto:cercle.aviron@cafj.info">cercle.aviron@cafj.info</a></p>
+        <div class="btn-row">
+          <a class="btn" href="https://cafjclub.weebly.com/" target="_blank" rel="noopener">🌎 Site web</a>
+          <a class="btn btn--alt" href="https://www.facebook.com/profile.php?id=100063615666162" target="_blank" rel="noopener">👍 Facebook</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card__title">L'aviron</h2>
+        <p>Sport nautique où les rameurs propulsent un bateau à l'aide de rames, en solo ou en équipe, sur rivière, lac ou mer. Force, endurance et synchronisation, au contact de l'eau et de la nature.</p>
+      </div>
+      <p class="foot">Application développée gracieusement par Noé</p>
+    </section>
+  </main>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

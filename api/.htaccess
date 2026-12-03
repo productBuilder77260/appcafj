@@ -1,0 +1,4 @@
+# Le fichier de configuration (clés API) ne doit jamais être servi.
+<FilesMatch "^(config(\.sample)?\.php)$">
+    Require all denied
+</FilesMatch>
