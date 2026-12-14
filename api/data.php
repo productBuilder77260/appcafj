@@ -32,7 +32,6 @@ function http_get(string $url, array $headers = []): ?string
     ]);
     $body = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
     return ($body !== false && $code === 200) ? $body : null;
 }
 
@@ -144,6 +143,7 @@ function fetch_meteo(string $apiKey): ?string
         'feels_like' => $o['feels_like'] ?? null,
         'wind_speed' => $o['wind_speed'] ?? 0,           // m/s
         'wind_gust' => $o['wind_gust'] ?? ($o['wind_speed'] ?? 0),
+        'visibility' => $o['visibility'] ?? null,         // mètres (10000 max)
         'icon' => $o['weather'][0]['icon'] ?? '01d',
         'description' => $o['weather'][0]['description'] ?? '',
     ];

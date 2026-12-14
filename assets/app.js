@@ -7,6 +7,7 @@ const SEUILS = {
   debit: { fort: 150, tresFort: 220 },                             // m³/s
   vent: { modere: 20, fort: 50, violent: 80 },                     // km/h
   temp: { fraiche: 10, froide: 5, gel: 0 },                        // °C
+  visibilite: { epais: 50, dense: 100 },                           // mètres
 };
 const SEANCES = [
   { nom: 'Entraînement du samedi après-midi', jour: 6, heure: 15 }, // 0 = dimanche … 6 = samedi
@@ -97,6 +98,14 @@ function evalTemp(t) {
   return { feu: 'rouge', msg: 'Température négative, seul un équipage aguerri et sur yolette est autorisé à sortir.' };
 }
 
+function evalVisibilite(v) {
+  const s = SEUILS.visibilite;
+  if (v < s.epais) return { feu: 'rouge', msg: 'Brouillard épais, sorties interdites.' };
+  if (v < s.dense) return { feu: 'orange', msg: 'Brouillard dense, sorties autorisées avec prudence.' };
+  return { feu: 'vert', msg: 'Bonne visibilité, sorties autorisées.' };
+}
+const fmtVisibilite = (m) => (m >= 1000 ? { v: fmt(m / 1000, m % 1000 ? 1 : 0), u: 'km' } : { v: fmt(m, 0), u: 'm' });
+
 function feux() {
   const h = state.hauteur?.points, q = state.debit?.points, m = state.meteo?.current;
   const lastH = h?.length ? h[h.length - 1].v : null;
@@ -107,6 +116,7 @@ function feux() {
     vigilance: state.vigilance ? { val: state.vigilance.max, ...evalVigilance(state.vigilance) } : null,
     vent: m ? { val: kmh(m.wind_speed), ...evalVent(kmh(m.wind_speed)) } : null,
     temp: m ? { val: m.temp, ...evalTemp(m.temp) } : null,
+    visibilite: m && m.visibility != null ? { val: m.visibility, ...evalVisibilite(m.visibility) } : null,
   };
 }
 
@@ -236,6 +246,8 @@ function renderAccueil() {
       g: f.vent && gauge(f.vent.val, 0, 100, [{ to: 20, c: 'vert' }, { to: 50, c: 'jaune' }, { to: 80, c: 'orange' }, { c: 'rouge' }]) }),
     C({ nom: 'Température', ico: '🌡️', f: F('meteo', 'temp'), valeur: f.temp ? fmt(f.temp.val, 1) : '', unite: '°C',
       g: f.temp && gauge(f.temp.val, -5, 25, [{ to: 0, c: 'rouge' }, { to: 5, c: 'orange' }, { to: 10, c: 'jaune' }, { c: 'vert' }]) }),
+    C({ nom: 'Visibilité', ico: '👁️', f: F('meteo', 'visibilite'), valeur: f.visibilite ? fmtVisibilite(f.visibilite.val).v : '', unite: f.visibilite ? fmtVisibilite(f.visibilite.val).u : '',
+      g: f.visibilite && gauge(f.visibilite.val, 0, 300, [{ to: 50, c: 'rouge' }, { to: 100, c: 'orange' }, { c: 'vert' }]) }),
   ].join('') + '</div>';
 }
 
@@ -291,6 +303,12 @@ function prochaine({ jour, heure: h }) {
   return d;
 }
 
+function statVisibilite(o) {
+  if (o.visibility == null) return '';
+  const { v, u } = fmtVisibilite(o.visibility), e = evalVisibilite(o.visibility);
+  return `<div class="stat"><span>Visibilité</span><b style="color:${COULEURS[e.feu]}">${v}</b> <small>${u}</small></div>`;
+}
+
 function bloc(o) {
   return `<div class="row"><img src="${iconUrl(o.icon)}" alt="" width="64" height="64" loading="lazy"><div>
     <b style="font-size:1.8rem;font-style:italic;font-weight:900">${fmt(o.temp, 1)} °C</b>
@@ -299,6 +317,7 @@ function bloc(o) {
       <div class="stat"><span>Vent</span><b>${fmt(kmh(o.wind_speed), 0)}</b> <small>km/h</small></div>
       <div class="stat"><span>Rafales</span><b>${fmt(kmh(o.wind_gust), 0)}</b> <small>km/h</small></div>
       <div class="stat"><span>Ressenti</span><b>${fmt(o.feels_like, 1)}</b> <small>°C</small></div>
+      ${statVisibilite(o)}
     </div>`;
 }
 
@@ -316,6 +335,7 @@ function renderMeteo() {
       <div class="stat"><span>Rafales</span><b>${fmt(kmh(c.wind_gust), 0)}</b> <small>km/h</small></div>
       <div class="stat"><span>Température</span><b>${fmt(c.temp, 1)}</b> <small>°C</small><br>${delta(dT, '°C', false)}</div>
       <div class="stat"><span>Ressenti</span><b>${fmt(c.feels_like, 1)}</b> <small>°C</small></div>
+      ${statVisibilite(c)}
     </div></div>`;
 
   html += '<div class="card"><h2 class="card__title">Prochaines heures</h2><div class="strip">' +
